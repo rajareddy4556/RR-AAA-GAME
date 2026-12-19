@@ -71,7 +71,7 @@ shadow.position.set(state.x,height(state.x)+.025,state.z);shadow.material.opacit
 for(const p of pickups){p.g.rotation.y+=dt*1.5;p.g.position.y=height(p.x)+1.5+Math.sin(clock.elapsedTime*2+p.x)*.15;if(!p.used&&Math.abs(p.x-state.x)<1.65&&Math.abs(p.z-state.z)<1.5){p.used=true;p.g.visible=false;if(p.type==='coin'){state.coins++;say('✦ SPIRIT COIN +1')}else{state.fuel=Math.min(100,state.fuel+38);say('FUEL RESTORED')}}}
 if(state.x>640||state.hp<=0||(state.fuel<=0&&state.v<.35&&state.x>15))endRun();
 if(clock.elapsedTime-lastHud>.08){lastHud=clock.elapsedTime;$('distance').textContent=Math.floor(state.x)+' m';$('coins').textContent=state.coins;$('engineText').textContent=Math.ceil(state.hp)+'%';$('fuelText').textContent=Math.ceil(state.fuel)+'%';$('engineFill').style.width=state.hp+'%';$('fuelFill').style.width=state.fuel+'%'}}
-const target=new THREE.Vector3();function render(){requestAnimationFrame(render);const dt=Math.min(clock.getDelta(),.033);update(dt);clouds.forEach(c=>c.position.x-=dt*.35);const camX=cameraMode===1?state.x-7:cameraMode===2?state.x-17:state.x-11,camY=cameraMode===1?height(state.x)+4.1:cameraMode===2?height(state.x)+7.2:height(state.x)+5.3,camZ=cameraMode===1?state.z+.25:cameraMode===2?state.z+.9:state.z+.45;// All camera modes stay directly behind the car's forward (+X) direction.
+const target=new THREE.Vector3();function render(){requestAnimationFrame(render);const dt=Math.min(clock.getDelta(),.033);update(dt);clouds.forEach(c=>c.position.x-=dt*.35);// All camera modes stay directly behind the car's forward (+X) direction.
 const followX= cameraMode===1? -7 : cameraMode===2? -17 : -11;
 const followY= cameraMode===1? 4.1 : cameraMode===2? 7.2 : 5.3;
 const sideOffset= cameraMode===1? .25 : cameraMode===2? .9 : .45;
