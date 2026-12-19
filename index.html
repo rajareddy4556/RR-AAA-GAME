@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#17304c"><title>RR Hill Chronicles V6 - Japanese Mountain Roads</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#17304c"><title>RR Hill Chronicles V7 - Winding Japanese Mountain Pass</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bcce8;font-family:system-ui,Arial;touch-action:none}canvas{display:block;width:100%;height:100%}
 #hud{position:fixed;inset:0;pointer-events:none;color:white;text-shadow:0 2px 5px #14213a}#brand{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:12px;font-size:11px;font-weight:1000;letter-spacing:2px}#stats{position:absolute;top:calc(env(safe-area-inset-top) + 34px);left:12px;display:flex;gap:6px}.stat{background:#132440d9;border:1px solid #d5f2ff66;border-radius:10px;padding:6px 9px;font-size:10px}.stat b{display:block;font-size:15px;color:#ffe28c}#meters{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 12px);width:112px;display:grid;gap:7px}.meter small{display:flex;justify-content:space-between;font-size:9px}.track{height:7px;background:#14213dcc;border:1px solid #ffffff66;border-radius:9px;overflow:hidden}.fill{height:100%;width:100%;background:linear-gradient(90deg,#38d79a,#d5f58a)}#fuelFill{background:linear-gradient(90deg,#ff914d,#ffe07c)}#toast{position:absolute;top:25%;width:100%;text-align:center;font-weight:1000;font-size:24px;color:#fff1a8;opacity:0;transition:opacity .25s}
@@ -7,7 +7,7 @@
 @media(min-width:700px){.ctl{width:74px;height:74px}.pedal{width:84px;height:84px}}
 </style></head><body>
 <div id="hud"><div id="brand">RR STUDIO / HILL CHRONICLES</div><div id="stats"><div class="stat">DISTANCE<b id="distance">0 m</b></div><div class="stat">SPIRIT COINS<b id="coins">0</b></div><div class="stat">BEST<b id="best">0 m</b></div></div><div id="meters"><div class="meter"><small><span>ENGINE</span><b id="engineText">100%</b></small><div class="track"><div class="fill" id="engineFill"></div></div></div><div class="meter"><small><span>FUEL</span><b id="fuelText">100%</b></small><div class="track"><div class="fill" id="fuelFill"></div></div></div></div><div id="toast"></div></div>
-<button id="pause">Ⅱ PAUSE</button><button id="cameraMode" style="position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 112px);pointer-events:auto;border:1px solid #ffffff77;background:#142642cc;color:#fff;border-radius:9px;padding:6px 10px;font-weight:800;font-size:11px">CAM: CHASE</button><div id="menu"><div class="panel"><h1 id="title">HILL CLIMB<br>CHRONICLES</h1><div class="tag">JAPANESE MOUNTAIN PASS · V6</div><p id="description">A new mountain road awaits. Climb the ridges, keep your car balanced, collect spirit coins and find fuel on the trail.</p><button class="play" id="start">START YOUR JOURNEY</button><p style="font-size:10px;color:#b9d5ee">Camera follows behind the car · Hold GAS · LEFT / RIGHT steer · N₂O boosts</p></div></div>
+<button id="pause">Ⅱ PAUSE</button><button id="cameraMode" style="position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 112px);pointer-events:auto;border:1px solid #ffffff77;background:#142642cc;color:#fff;border-radius:9px;padding:6px 10px;font-weight:800;font-size:11px">CAM: CHASE</button><div id="menu"><div class="panel"><h1 id="title">HILL CLIMB<br>CHRONICLES</h1><div class="tag">JAPANESE HAIRPIN PASS · V7</div><p id="description">A new mountain road awaits. Climb the ridges, keep your car balanced, collect spirit coins and find fuel on the trail.</p><button class="play" id="start">START YOUR JOURNEY</button><p style="font-size:10px;color:#b9d5ee">Camera follows behind the car · Hold GAS · LEFT / RIGHT steer · N₂O boosts</p></div></div>
 <div id="tip">NITRO BOOST • CAMERA MODES • JAPANESE MOUNTAIN BIOMES</div><div id="controls"><div class="group"><button class="ctl" data-key="left">◀</button><button class="ctl" data-key="right">▶</button></div><div class="group"><button class="ctl pedal brake" data-key="brake">BRAKE</button><button class="ctl pedal" data-key="gas">GAS</button><button class="ctl" data-key="nitro" style="width:58px;height:58px;font-size:11px;background:linear-gradient(145deg,#258fc9,#17416c)">N₂O</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -20,31 +20,33 @@ const mat={grass:M(0x4c9b68),road:M(0x252d38,.96),edge:M(0xe4e8e8),shoulder:M(0x
 function add(g,m,p=scene){const o=new THREE.Mesh(g,m);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
 function height(x){return 1.6+Math.sin(x*.042)*3.5+Math.sin(x*.014+1.1)*6+Math.sin(x*.105)*.85+Math.sin(x*.19)*.22}
 function slope(x){return (height(x+.08)-height(x-.08))/.16}
+function roadZ(x){return Math.sin(x*.012)*10+Math.sin(x*.029+1.2)*2.4}
+function roadAngle(x){return Math.atan((roadZ(x+.08)-roadZ(x-.08))/.16)}
 const floor=add(new THREE.PlaneGeometry(1200,600),mat.grass);floor.rotation.x=-Math.PI/2;floor.position.set(500,-8,0);floor.castShadow=false;
-function terrain(){const v=[],ix=[],steps=520,rows=18;for(let i=0;i<=steps;i++){const x=i*1.25;for(let j=0;j<=rows;j++){const z=-42+j*(84/rows),edge=Math.max(0,Math.abs(z)-4.7);v.push(x,height(x)-.25-edge*.16+Math.sin(x*.08+z*.15)*.22,z)}}for(let i=0;i<steps;i++)for(let j=0;j<rows;j++){const a=i*(rows+1)+j,b=a+rows+1;ix.push(a,b,a+1,b,b+1,a+1)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();const t=add(g,mat.grass);t.castShadow=false}terrain();
-function ribbon(width,off,material){const v=[],ix=[],n=650;for(let i=0;i<=n;i++){for(let j=0;j<2;j++)v.push(i*1.0,height(i)+off,(j?1:-1)*width/2);if(i<n){const a=i*2;ix.push(a,a+2,a+1,a+1,a+2,a+3)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();const o=add(g,material);o.castShadow=false}
+function terrain(){const v=[],ix=[],steps=520,rows=18;for(let i=0;i<=steps;i++){const x=i*1.25;for(let j=0;j<=rows;j++){const z=-42+j*(84/rows),edge=Math.max(0,Math.abs(z)-4.7);v.push(x,height(x)-.25-edge*.16+Math.sin(x*.08+z*.15)*.22,z+roadZ(x))}}for(let i=0;i<steps;i++)for(let j=0;j<rows;j++){const a=i*(rows+1)+j,b=a+rows+1;ix.push(a,b,a+1,b,b+1,a+1)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();const t=add(g,mat.grass);t.castShadow=false}terrain();
+function ribbon(width,off,material){const v=[],ix=[],n=650;for(let i=0;i<=n;i++){const x=i,a=roadAngle(x),cz=roadZ(x);for(let j=0;j<2;j++){const side=(j?1:-1)*width/2;v.push(x-Math.sin(a)*side,height(x)+off,cz+Math.cos(a)*side)}if(i<n){const q=i*2;ix.push(q,q+2,q+1,q+1,q+2,q+3)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();const o=add(g,material);o.castShadow=false}
 ribbon(12.5,-.17,mat.shoulder);ribbon(10.5,-.07,mat.edge);ribbon(9.5,.025,mat.road);
 // Japanese mountain-pass road: solid orange no-overtaking centre line, crisp white edge lines,
 // concrete drainage channels, reflector posts and steel crash barriers. Every marking follows the road slope.
 const orangeLine=M(0xf1a52c,.65),gutterMat=M(0x4b5359,.9),whiteReflect=M(0xf5f0d8,.45);
 for(let x=1;x<650;x+=2.0){
- const y=height(x),rot=Math.atan(slope(x));
- const center=add(new THREE.BoxGeometry(2.08,.035,.16),orangeLine);center.position.set(x,y+.09,0);center.rotation.z=rot;center.castShadow=false;
+ const y=height(x),rot=Math.atan(slope(x)),a=roadAngle(x),cz=roadZ(x);
+ const center=add(new THREE.BoxGeometry(2.08,.035,.16),orangeLine);center.position.set(x,y+.09,cz);center.rotation.z=rot;center.rotation.y=-a;center.castShadow=false;
  for(const side of [-1,1]){
-  const edgeLine=add(new THREE.BoxGeometry(2.08,.035,.13),mat.line);edgeLine.position.set(x,y+.085,side*4.42);edgeLine.rotation.z=rot;edgeLine.castShadow=false;
-  const gutter=add(new THREE.BoxGeometry(2.08,.12,.34),gutterMat);gutter.position.set(x,y-.13,side*4.92);gutter.rotation.z=rot;gutter.castShadow=false;
+  const edgeLine=add(new THREE.BoxGeometry(2.08,.035,.13),mat.line);edgeLine.position.set(x-Math.sin(a)*side*4.42,y+.085,cz+Math.cos(a)*side*4.42);edgeLine.rotation.z=rot;edgeLine.rotation.y=-a;edgeLine.castShadow=false;
+  const gutter=add(new THREE.BoxGeometry(2.08,.12,.34),gutterMat);gutter.position.set(x-Math.sin(a)*side*4.92,y-.13,cz+Math.cos(a)*side*4.92);gutter.rotation.z=rot;gutter.rotation.y=-a;gutter.castShadow=false;
  }
 }
 // Japanese-style metal guardrails with regularly spaced red/white reflectors.
 for(const side of [-1,1]){
  for(let x=3;x<650;x+=4){
   const y=height(x),rot=Math.atan(slope(x));
-  const post=add(new THREE.BoxGeometry(.14,.92,.14),mat.rail);post.position.set(x,y+.43,side*5.22);post.rotation.z=rot;
-  const reflector=add(new THREE.BoxGeometry(.11,.22,.035),whiteReflect);reflector.position.set(x,y+1.02,side*5.22);reflector.rotation.z=rot;
+  const post=add(new THREE.BoxGeometry(.14,.92,.14),mat.rail);post.position.set(x-Math.sin(a)*side*5.22,y+.43,cz+Math.cos(a)*side*5.22);post.rotation.z=rot;post.rotation.y=-a;
+  const reflector=add(new THREE.BoxGeometry(.11,.22,.035),whiteReflect);reflector.position.set(x-Math.sin(a)*side*5.22,y+1.02,cz+Math.cos(a)*side*5.22);reflector.rotation.z=rot;reflector.rotation.y=-a;
  }
  for(let x=3;x<650;x+=2){
   const y=height(x),rot=Math.atan(slope(x));
-  const beam=add(new THREE.BoxGeometry(2.15,.16,.13),mat.rail);beam.position.set(x,y+.88,side*5.22);beam.rotation.z=rot;beam.castShadow=false;
+  const beam=add(new THREE.BoxGeometry(2.15,.16,.13),mat.rail);beam.position.set(x-Math.sin(a)*side*5.22,y+.88,cz+Math.cos(a)*side*5.22);beam.rotation.z=rot;beam.rotation.y=-a;beam.castShadow=false;
  }
 }
 // Mountain-road curve warning boards and Japanese route markers.
@@ -53,28 +55,28 @@ function roadSign(x,z,label,color=0x24618a){
  const board=add(new THREE.BoxGeometry(1.55,.95,.12),M(color,.55),g);board.position.y=2.55;
  const face=add(new THREE.BoxGeometry(1.34,.74,.035),M(0xf5f1df,.8),g);face.position.set(0,2.55,.08);
  const mark=add(new THREE.ConeGeometry(.22,.42,3),M(0xd94b3e),g);mark.position.set(0,2.55,.13);mark.rotation.z=Math.PI;
- g.position.set(x,height(x),z);scene.add(g);
+ g.position.set(x,height(x),z+roadZ(x));scene.add(g);
 }
 for(let x=35;x<630;x+=75)roadSign(x,-7.5);
 function delineator(x,side){
  const g=new THREE.Group(),post=add(new THREE.BoxGeometry(.18,1.15,.18),M(0xf1eee4),g);post.position.y=.57;
  const band=add(new THREE.BoxGeometry(.2,.25,.2),M(0xd64a3f),g);band.position.y=.78;
- g.position.set(x,height(x),side*6.1);scene.add(g);
+ g.position.set(x,height(x),side*6.1+roadZ(x));scene.add(g);
 }
 for(let x=7;x<650;x+=12){delineator(x,-1);delineator(x,1)}
 function mountain(x,z,r,h,c){const o=add(new THREE.ConeGeometry(r,h,7,3),M(c));o.position.set(x,h/2-4,z);o.rotation.y=.3;o.castShadow=false}
 for(let i=0;i<44;i++){const x=i*16-20;mountain(x,-75-Math.random()*30,12+Math.random()*15,26+Math.random()*34,i%3?0x6f9ca7:0x8aa9b4);mountain(x+5,76+Math.random()*25,13+Math.random()*13,25+Math.random()*30,0x6e9b9e)}
 const clouds=[];const cm=new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.8});for(let i=0;i<20;i++){const g=new THREE.Group();for(let j=0;j<5;j++){const p=add(new THREE.SphereGeometry(2.5+Math.random()*2,9,7),cm,g);p.position.set((j-2)*2.6,Math.random()*1.4,Math.random()*2);p.castShadow=false}g.position.set(i*30,25+Math.random()*20,-65-Math.random()*30);scene.add(g);clouds.push(g)}
-function pine(x,z,s){const g=new THREE.Group();const tr=add(new THREE.CylinderGeometry(.12*s,.2*s,1.5*s,7),mat.bark,g);tr.position.y=.75*s;for(let k=0;k<3;k++){const c=add(new THREE.ConeGeometry((1.15-k*.2)*s,2.4*s,7),k===1?mat.pine2:mat.pine,g);c.position.y=(1.5+k*.68)*s;c.castShadow=false}g.position.set(x,height(x)-.15,z);scene.add(g)}
+function pine(x,z,s){const g=new THREE.Group();const tr=add(new THREE.CylinderGeometry(.12*s,.2*s,1.5*s,7),mat.bark,g);tr.position.y=.75*s;for(let k=0;k<3;k++){const c=add(new THREE.ConeGeometry((1.15-k*.2)*s,2.4*s,7),k===1?mat.pine2:mat.pine,g);c.position.y=(1.5+k*.68)*s;c.castShadow=false}g.position.set(x,height(x)-.15,z+roadZ(x));scene.add(g)}
 for(let i=0;i<240;i++){const x=Math.random()*650,z=(Math.random()<.5?-1:1)*(7+Math.random()*30);pine(x,z,.65+Math.random()*.8)}
 // Japanese mountain village landmarks: torii gates and small roadside houses.
-function torii(x,z){const g=new THREE.Group();const red=M(0xb83b42,.7),dark=M(0x572b32);const post=(px,pz)=>{const q=add(new THREE.BoxGeometry(.42,5.2,.42),red,g);q.position.set(px,2.6,pz)};post(-2,0);post(2,0);const beam=add(new THREE.BoxGeometry(5.8,.48,.65),red,g);beam.position.y=5.05;const cap=add(new THREE.BoxGeometry(6.3,.24,.82),dark,g);cap.position.y=5.42;const lower=add(new THREE.BoxGeometry(4.8,.25,.55),red,g);lower.position.y=4.05;g.position.set(x,height(x),z);scene.add(g)}
+function torii(x,z){const g=new THREE.Group();const red=M(0xb83b42,.7),dark=M(0x572b32);const post=(px,pz)=>{const q=add(new THREE.BoxGeometry(.42,5.2,.42),red,g);q.position.set(px,2.6,pz)};post(-2,0);post(2,0);const beam=add(new THREE.BoxGeometry(5.8,.48,.65),red,g);beam.position.y=5.05;const cap=add(new THREE.BoxGeometry(6.3,.24,.82),dark,g);cap.position.y=5.42;const lower=add(new THREE.BoxGeometry(4.8,.25,.55),red,g);lower.position.y=4.05;g.position.set(x,height(x),z+roadZ(x));scene.add(g)}
 for(let x=72;x<620;x+=92)torii(x, x%2? -8:8);
-function villageHouse(x,z){const g=new THREE.Group(),wall=M(0xe8d8b9),roof=M(0x39445b),wood=M(0x6d4638);const base=add(new THREE.BoxGeometry(5,3.2,4.2),wall,g);base.position.y=1.6;const roof1=add(new THREE.ConeGeometry(3.8,2,4),roof,g);roof1.position.y=4;roof1.rotation.y=Math.PI/4;const door=add(new THREE.BoxGeometry(.85,1.8,.12),wood,g);door.position.set(0,.9,2.12);for(let i=-1;i<=1;i++){const w=add(new THREE.BoxGeometry(.65,.75,.1),mat.glass,g);w.position.set(i*1.35,2,2.14)}g.position.set(x,height(x)-.1,z);scene.add(g)}
+function villageHouse(x,z){const g=new THREE.Group(),wall=M(0xe8d8b9),roof=M(0x39445b),wood=M(0x6d4638);const base=add(new THREE.BoxGeometry(5,3.2,4.2),wall,g);base.position.y=1.6;const roof1=add(new THREE.ConeGeometry(3.8,2,4),roof,g);roof1.position.y=4;roof1.rotation.y=Math.PI/4;const door=add(new THREE.BoxGeometry(.85,1.8,.12),wood,g);door.position.set(0,.9,2.12);for(let i=-1;i<=1;i++){const w=add(new THREE.BoxGeometry(.65,.75,.1),mat.glass,g);w.position.set(i*1.35,2,2.14)}g.position.set(x,height(x)-.1,z+roadZ(x));scene.add(g)}
 for(let i=0;i<14;i++)villageHouse(115+i*18,i%2? -17:17);
 function sakura(x,z){const g=new THREE.Group();const trunk=add(new THREE.CylinderGeometry(.16,.28,2.5,7),mat.bark,g);trunk.position.y=1.25;for(let j=0;j<5;j++){const crown=add(new THREE.IcosahedronGeometry(1.15+Math.random()*.45,1),mat.sakura,g);crown.position.set((Math.random()-.5)*1.5,2.6+Math.random()*1.3,(Math.random()-.5)*1.5);crown.castShadow=false}g.position.set(x,height(x),z);scene.add(g)}
 for(let i=0;i<48;i++)sakura(150+i*9,(i%2?1:-1)*(9+Math.random()*17));
-for(let i=0;i<55;i++){const x=Math.random()*640,z=(Math.random()<.5?-1:1)*(8+Math.random()*23);const b=add(new THREE.DodecahedronGeometry(.7+Math.random()*1.5),mat.rock);b.position.set(x,height(x)-.4,z);b.scale.y=.6;b.castShadow=false}
+for(let i=0;i<55;i++){const x=Math.random()*640,z=(Math.random()<.5?-1:1)*(8+Math.random()*23);const b=add(new THREE.DodecahedronGeometry(.7+Math.random()*1.5),mat.rock);b.position.set(x,height(x)-.4,z+roadZ(x));b.scale.y=.6;b.castShadow=false}
 const car=new THREE.Group();scene.add(car);const chassis=new THREE.Group();car.add(chassis);
 const body=add(new THREE.BoxGeometry(2.55,.48,1.45),mat.red,chassis);body.position.y=.92;
 const hood=add(new THREE.BoxGeometry(.85,.24,1.38),mat.red2,chassis);hood.position.set(.92,1.19,0);
@@ -85,7 +87,7 @@ const spoiler=add(new THREE.BoxGeometry(.18,.1,1.65),M(0x26334a,.35,.3),chassis)
 for(const z of [-.48,.48]){const lamp=add(new THREE.BoxGeometry(.08,.2,.34),M(0xfff1bd,.25,.2),chassis);lamp.position.set(1.35,1.02,z)}
 const wheels=[];for(const x of [-.82,.88])for(const z of [-.79,.79]){const pivot=new THREE.Group();pivot.position.set(x,.43,z);chassis.add(pivot);const wheel=new THREE.Group();pivot.add(wheel);const tire=add(new THREE.CylinderGeometry(.4,.4,.30,24),mat.rubber,wheel);tire.rotation.x=Math.PI/2;const rim=add(new THREE.CylinderGeometry(.235,.235,.315,20),mat.rim,wheel);rim.rotation.x=Math.PI/2;const hub=add(new THREE.CylinderGeometry(.09,.09,.33,12),M(0x34465a,.25,.75),wheel);hub.rotation.x=Math.PI/2;wheels.push({pivot,wheel,front:x>.0})}
 const shadow=add(new THREE.CircleGeometry(1.5,24),new THREE.MeshBasicMaterial({color:0x17233a,transparent:true,opacity:.24,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.scale.set(1,.48,1);shadow.castShadow=false;
-const pickups=[];function pickup(x,z,type){const g=new THREE.Group();if(type==='coin'){const r=add(new THREE.TorusGeometry(.48,.13,9,22),mat.gold,g);r.rotation.y=Math.PI/2;const f=add(new THREE.CircleGeometry(.31,16),M(0xffed9a,.3,.3),g);f.rotation.y=Math.PI/2}else{const c=add(new THREE.BoxGeometry(.68,.8,.5),mat.fuel,g);const cap=add(new THREE.CylinderGeometry(.13,.13,.12,8),M(0x26364a),g);cap.position.y=.46}g.position.set(x,height(x)+1.55,z);scene.add(g);pickups.push({g,x,z,type,used:false})}
+const pickups=[];function pickup(x,z,type){const g=new THREE.Group();if(type==='coin'){const r=add(new THREE.TorusGeometry(.48,.13,9,22),mat.gold,g);r.rotation.y=Math.PI/2;const f=add(new THREE.CircleGeometry(.31,16),M(0xffed9a,.3,.3),g);f.rotation.y=Math.PI/2}else{const c=add(new THREE.BoxGeometry(.68,.8,.5),mat.fuel,g);const cap=add(new THREE.CylinderGeometry(.13,.13,.12,8),M(0x26364a),g);cap.position.y=.46}g.position.set(x,height(x)+1.55,z+roadZ(x));scene.add(g);pickups.push({g,x,z,type,used:false})}
 for(let i=0;i<105;i++){const x=18+i*5.9;pickup(x,Math.sin(i*1.7)*2.5,i%14===10?'fuel':'coin')}
 const state={x:0,v:0,z:0,vz:0,angle:0,angV:0,fuel:100,hp:100,coins:0,started:false,paused:false,air:0,nitro:100},keys={left:false,right:false,gas:false,brake:false,nitro:false};
 document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;b.classList.add('on');b.setPointerCapture(e.pointerId)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{keys[k]=false;b.classList.remove('on')})});
@@ -104,18 +106,18 @@ state.fuel=Math.max(0,state.fuel-(.13+gas*.9)*dt);state.nitro=THREE.MathUtils.cl
 state.vz+=steer*13*dt;state.vz*=Math.pow(.025,dt);state.z=THREE.MathUtils.clamp(state.z+state.vz*dt,-3.55,3.55);state.air=THREE.MathUtils.damp(state.air,Math.max(0,state.v*Math.abs(s)*.018-.18),3,dt);state.x+=state.v*dt;
 state.hp=Math.max(0,state.hp-dt*(Math.abs(s)*.18+Math.max(0,Math.abs(state.z)-3.05)*4+Math.max(0,state.v-22)*.018));
 state.angV+=(s*1.05-steer*.42-state.angle*2.8)*dt;state.angV*=Math.pow(.13,dt);state.angle=THREE.MathUtils.clamp(state.angle+state.angV*dt,-.72,.72);
-car.position.set(state.x,height(state.x)+.06+state.air,state.z);car.rotation.set(0,-state.vz*.018,-Math.atan(s)+state.angle*.18);chassis.rotation.z=state.angle*.14;
-shadow.position.set(state.x,height(state.x)+.025,state.z);shadow.material.opacity=.25/(1+state.air*.7);wheels.forEach(w=>{w.wheel.rotation.z-=state.v*dt/0.4;if(w.front)w.pivot.rotation.y=steer*.28});
-for(const p of pickups){p.g.rotation.y+=dt*1.5;p.g.position.y=height(p.x)+1.5+Math.sin(clock.elapsedTime*2+p.x)*.15;if(!p.used&&Math.abs(p.x-state.x)<1.65&&Math.abs(p.z-state.z)<1.5){p.used=true;p.g.visible=false;if(p.type==='coin'){state.coins++;say('✦ SPIRIT COIN +1')}else{state.fuel=Math.min(100,state.fuel+38);say('FUEL RESTORED')}}}
+car.position.set(state.x,height(state.x)+.06+state.air,roadZ(state.x)+state.z);car.rotation.set(0,-roadAngle(state.x)-state.vz*.018,-Math.atan(s)+state.angle*.18);chassis.rotation.z=state.angle*.14;
+shadow.position.set(state.x,height(state.x)+.025,roadZ(state.x)+state.z);shadow.material.opacity=.25/(1+state.air*.7);wheels.forEach(w=>{w.wheel.rotation.z-=state.v*dt/0.4;if(w.front)w.pivot.rotation.y=steer*.28});
+for(const p of pickups){p.g.rotation.y+=dt*1.5;p.g.position.y=height(p.x)+1.5+Math.sin(clock.elapsedTime*2+p.x)*.15;p.g.position.z=roadZ(p.x)+p.z;if(!p.used&&Math.abs(p.x-state.x)<1.65&&Math.abs(p.z-state.z)<1.5){p.used=true;p.g.visible=false;if(p.type==='coin'){state.coins++;say('✦ SPIRIT COIN +1')}else{state.fuel=Math.min(100,state.fuel+38);say('FUEL RESTORED')}}}
 if(state.x>640||state.hp<=0||(state.fuel<=0&&state.v<.35&&state.x>15))endRun();
 if(clock.elapsedTime-lastHud>.08){lastHud=clock.elapsedTime;$('distance').textContent=Math.floor(state.x)+' m';$('coins').textContent=state.coins;$('engineText').textContent=Math.ceil(state.hp)+'%';$('fuelText').textContent=Math.ceil(state.fuel)+'%';$('engineFill').style.width=state.hp+'%';$('fuelFill').style.width=state.fuel+'%'}}
 const target=new THREE.Vector3();function render(){requestAnimationFrame(render);const dt=Math.min(clock.getDelta(),.033);update(dt);clouds.forEach(c=>c.position.x-=dt*.35);// All camera modes stay directly behind the car's forward (+X) direction.
 const followX= cameraMode===1? -7 : cameraMode===2? -17 : -11;
 const followY= cameraMode===1? 4.1 : cameraMode===2? 7.2 : 5.3;
 const sideOffset= cameraMode===1? .25 : cameraMode===2? .9 : .45;
-target.set(state.x+followX,height(state.x)+followY,state.z+sideOffset);
+target.set(state.x+followX,height(state.x)+followY,roadZ(state.x)+state.z+sideOffset);
 camera.position.lerp(target,1-Math.pow(.00008,dt));
 camera.up.set(0,1,0);
-camera.lookAt(state.x+9,height(state.x)+1.15,state.z);const region=state.x<145?0:state.x<340?1:state.x<490?2:3;scene.background.setHex([0x91cce9,0xa9c8e8,0xd58c68,0x9bb7c8][region]);scene.fog.color.copy(scene.background);mat.grass.color.setHex(regionMat[region]);renderer.render(scene,camera)}render();
+camera.lookAt(state.x+9,height(state.x)+1.15,roadZ(state.x+9)+state.z);const region=state.x<145?0:state.x<340?1:state.x<490?2:3;scene.background.setHex([0x91cce9,0xa9c8e8,0xd58c68,0x9bb7c8][region]);scene.fog.color.copy(scene.background);mat.grass.color.setHex(regionMat[region]);renderer.render(scene,camera)}render();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))});
 </script></body></html>
