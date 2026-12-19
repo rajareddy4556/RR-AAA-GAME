@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#17304c"><title>RR Hill Chronicles V5 - Road and Wheels</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#17304c"><title>RR Hill Chronicles V6 - Japanese Mountain Roads</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bcce8;font-family:system-ui,Arial;touch-action:none}canvas{display:block;width:100%;height:100%}
 #hud{position:fixed;inset:0;pointer-events:none;color:white;text-shadow:0 2px 5px #14213a}#brand{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:12px;font-size:11px;font-weight:1000;letter-spacing:2px}#stats{position:absolute;top:calc(env(safe-area-inset-top) + 34px);left:12px;display:flex;gap:6px}.stat{background:#132440d9;border:1px solid #d5f2ff66;border-radius:10px;padding:6px 9px;font-size:10px}.stat b{display:block;font-size:15px;color:#ffe28c}#meters{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 12px);width:112px;display:grid;gap:7px}.meter small{display:flex;justify-content:space-between;font-size:9px}.track{height:7px;background:#14213dcc;border:1px solid #ffffff66;border-radius:9px;overflow:hidden}.fill{height:100%;width:100%;background:linear-gradient(90deg,#38d79a,#d5f58a)}#fuelFill{background:linear-gradient(90deg,#ff914d,#ffe07c)}#toast{position:absolute;top:25%;width:100%;text-align:center;font-weight:1000;font-size:24px;color:#fff1a8;opacity:0;transition:opacity .25s}
@@ -7,7 +7,7 @@
 @media(min-width:700px){.ctl{width:74px;height:74px}.pedal{width:84px;height:84px}}
 </style></head><body>
 <div id="hud"><div id="brand">RR STUDIO / HILL CHRONICLES</div><div id="stats"><div class="stat">DISTANCE<b id="distance">0 m</b></div><div class="stat">SPIRIT COINS<b id="coins">0</b></div><div class="stat">BEST<b id="best">0 m</b></div></div><div id="meters"><div class="meter"><small><span>ENGINE</span><b id="engineText">100%</b></small><div class="track"><div class="fill" id="engineFill"></div></div></div><div class="meter"><small><span>FUEL</span><b id="fuelText">100%</b></small><div class="track"><div class="fill" id="fuelFill"></div></div></div></div><div id="toast"></div></div>
-<button id="pause">Ⅱ PAUSE</button><button id="cameraMode" style="position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 112px);pointer-events:auto;border:1px solid #ffffff77;background:#142642cc;color:#fff;border-radius:9px;padding:6px 10px;font-weight:800;font-size:11px">CAM: CHASE</button><div id="menu"><div class="panel"><h1 id="title">HILL CLIMB<br>CHRONICLES</h1><div class="tag">JAPAN ALPINE RALLY · V5</div><p id="description">A new mountain road awaits. Climb the ridges, keep your car balanced, collect spirit coins and find fuel on the trail.</p><button class="play" id="start">START YOUR JOURNEY</button><p style="font-size:10px;color:#b9d5ee">Camera follows behind the car · Hold GAS · LEFT / RIGHT steer · N₂O boosts</p></div></div>
+<button id="pause">Ⅱ PAUSE</button><button id="cameraMode" style="position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 112px);pointer-events:auto;border:1px solid #ffffff77;background:#142642cc;color:#fff;border-radius:9px;padding:6px 10px;font-weight:800;font-size:11px">CAM: CHASE</button><div id="menu"><div class="panel"><h1 id="title">HILL CLIMB<br>CHRONICLES</h1><div class="tag">JAPANESE MOUNTAIN PASS · V6</div><p id="description">A new mountain road awaits. Climb the ridges, keep your car balanced, collect spirit coins and find fuel on the trail.</p><button class="play" id="start">START YOUR JOURNEY</button><p style="font-size:10px;color:#b9d5ee">Camera follows behind the car · Hold GAS · LEFT / RIGHT steer · N₂O boosts</p></div></div>
 <div id="tip">NITRO BOOST • CAMERA MODES • JAPANESE MOUNTAIN BIOMES</div><div id="controls"><div class="group"><button class="ctl" data-key="left">◀</button><button class="ctl" data-key="right">▶</button></div><div class="group"><button class="ctl pedal brake" data-key="brake">BRAKE</button><button class="ctl pedal" data-key="gas">GAS</button><button class="ctl" data-key="nitro" style="width:58px;height:58px;font-size:11px;background:linear-gradient(145deg,#258fc9,#17416c)">N₂O</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -23,13 +23,45 @@ function slope(x){return (height(x+.08)-height(x-.08))/.16}
 const floor=add(new THREE.PlaneGeometry(1200,600),mat.grass);floor.rotation.x=-Math.PI/2;floor.position.set(500,-8,0);floor.castShadow=false;
 function terrain(){const v=[],ix=[],steps=520,rows=18;for(let i=0;i<=steps;i++){const x=i*1.25;for(let j=0;j<=rows;j++){const z=-42+j*(84/rows),edge=Math.max(0,Math.abs(z)-4.7);v.push(x,height(x)-.25-edge*.16+Math.sin(x*.08+z*.15)*.22,z)}}for(let i=0;i<steps;i++)for(let j=0;j<rows;j++){const a=i*(rows+1)+j,b=a+rows+1;ix.push(a,b,a+1,b,b+1,a+1)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();const t=add(g,mat.grass);t.castShadow=false}terrain();
 function ribbon(width,off,material){const v=[],ix=[],n=650;for(let i=0;i<=n;i++){for(let j=0;j<2;j++)v.push(i*1.0,height(i)+off,(j?1:-1)*width/2);if(i<n){const a=i*2;ix.push(a,a+2,a+1,a+1,a+2,a+3)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();const o=add(g,material);o.castShadow=false}
-ribbon(13.5,-.13,mat.shoulder);ribbon(10.4,-.045,mat.edge);ribbon(9.5,.025,mat.road);
-// Continuous edge stripes and broken centre line give the road a readable two-lane layout.
-for(const z of [-4.35,4.35]){const stripe=add(new THREE.BoxGeometry(650,.045,.13),mat.line);stripe.position.set(324.5,height(324.5)+.075,z);stripe.castShadow=false}
-for(let x=4;x<650;x+=8){const d=add(new THREE.BoxGeometry(3.5,.05,.16),mat.yellow);d.position.set(x,height(x)+.085,0);d.castShadow=false}
-// Repeating guard rails and reflective posts on exposed road edges.
-for(const side of [-1,1]){for(let x=5;x<650;x+=5){const post=add(new THREE.BoxGeometry(.16,.9,.16),mat.rail);post.position.set(x,height(x)+.45,side*5.15);const cap=add(new THREE.BoxGeometry(.18,.12,.18),mat.yellow);cap.position.set(x,height(x)+.93,side*5.15);post.castShadow=false;cap.castShadow=false}
-for(let x=3;x<650;x+=2.5){const beam=add(new THREE.BoxGeometry(2.8,.18,.16),mat.rail);beam.position.set(x,height(x)+.9,side*5.15);beam.castShadow=false}}
+ribbon(12.5,-.17,mat.shoulder);ribbon(10.5,-.07,mat.edge);ribbon(9.5,.025,mat.road);
+// Japanese mountain-pass road: solid orange no-overtaking centre line, crisp white edge lines,
+// concrete drainage channels, reflector posts and steel crash barriers. Every marking follows the road slope.
+const orangeLine=M(0xf1a52c,.65),gutterMat=M(0x4b5359,.9),whiteReflect=M(0xf5f0d8,.45);
+for(let x=1;x<650;x+=2.0){
+ const y=height(x),rot=-Math.atan(slope(x));
+ const center=add(new THREE.BoxGeometry(2.08,.035,.16),orangeLine);center.position.set(x,y+.09,0);center.rotation.z=rot;center.castShadow=false;
+ for(const side of [-1,1]){
+  const edgeLine=add(new THREE.BoxGeometry(2.08,.035,.13),mat.line);edgeLine.position.set(x,y+.085,side*4.42);edgeLine.rotation.z=rot;edgeLine.castShadow=false;
+  const gutter=add(new THREE.BoxGeometry(2.08,.12,.34),gutterMat);gutter.position.set(x,y-.13,side*4.92);gutter.rotation.z=rot;gutter.castShadow=false;
+ }
+}
+// Japanese-style metal guardrails with regularly spaced red/white reflectors.
+for(const side of [-1,1]){
+ for(let x=3;x<650;x+=4){
+  const y=height(x),rot=-Math.atan(slope(x));
+  const post=add(new THREE.BoxGeometry(.14,.92,.14),mat.rail);post.position.set(x,y+.43,side*5.22);post.rotation.z=rot;
+  const reflector=add(new THREE.BoxGeometry(.11,.22,.035),whiteReflect);reflector.position.set(x,y+1.02,side*5.22);reflector.rotation.z=rot;
+ }
+ for(let x=3;x<650;x+=2){
+  const y=height(x),rot=-Math.atan(slope(x));
+  const beam=add(new THREE.BoxGeometry(2.15,.16,.13),mat.rail);beam.position.set(x,y+.88,side*5.22);beam.rotation.z=rot;beam.castShadow=false;
+ }
+}
+// Mountain-road curve warning boards and Japanese route markers.
+function roadSign(x,z,label,color=0x24618a){
+ const g=new THREE.Group(),pole=add(new THREE.CylinderGeometry(.075,.09,2.4,8),mat.rail,g);pole.position.y=1.2;
+ const board=add(new THREE.BoxGeometry(1.55,.95,.12),M(color,.55),g);board.position.y=2.55;
+ const face=add(new THREE.BoxGeometry(1.34,.74,.035),M(0xf5f1df,.8),g);face.position.set(0,2.55,.08);
+ const mark=add(new THREE.ConeGeometry(.22,.42,3),M(0xd94b3e),g);mark.position.set(0,2.55,.13);mark.rotation.z=Math.PI;
+ g.position.set(x,height(x),z);scene.add(g);
+}
+for(let x=35;x<630;x+=75)roadSign(x,-7.5);
+function delineator(x,side){
+ const g=new THREE.Group(),post=add(new THREE.BoxGeometry(.18,1.15,.18),M(0xf1eee4),g);post.position.y=.57;
+ const band=add(new THREE.BoxGeometry(.2,.25,.2),M(0xd64a3f),g);band.position.y=.78;
+ g.position.set(x,height(x),side*6.1);scene.add(g);
+}
+for(let x=7;x<650;x+=12){delineator(x,-1);delineator(x,1)}
 function mountain(x,z,r,h,c){const o=add(new THREE.ConeGeometry(r,h,7,3),M(c));o.position.set(x,h/2-4,z);o.rotation.y=.3;o.castShadow=false}
 for(let i=0;i<44;i++){const x=i*16-20;mountain(x,-75-Math.random()*30,12+Math.random()*15,26+Math.random()*34,i%3?0x6f9ca7:0x8aa9b4);mountain(x+5,76+Math.random()*25,13+Math.random()*13,25+Math.random()*30,0x6e9b9e)}
 const clouds=[];const cm=new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.8});for(let i=0;i<20;i++){const g=new THREE.Group();for(let j=0;j<5;j++){const p=add(new THREE.SphereGeometry(2.5+Math.random()*2,9,7),cm,g);p.position.set((j-2)*2.6,Math.random()*1.4,Math.random()*2);p.castShadow=false}g.position.set(i*30,25+Math.random()*20,-65-Math.random()*30);scene.add(g);clouds.push(g)}
