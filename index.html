@@ -38,12 +38,12 @@ for(let x=1;x<650;x+=2.0){
 // Japanese-style metal guardrails with regularly spaced red/white reflectors.
 for(const side of [-1,1]){
  for(let x=3;x<650;x+=4){
-  const y=height(x),rot=-Math.atan(slope(x));
+  const y=height(x),rot=Math.atan(slope(x));
   const post=add(new THREE.BoxGeometry(.14,.92,.14),mat.rail);post.position.set(x,y+.43,side*5.22);post.rotation.z=rot;
   const reflector=add(new THREE.BoxGeometry(.11,.22,.035),whiteReflect);reflector.position.set(x,y+1.02,side*5.22);reflector.rotation.z=rot;
  }
  for(let x=3;x<650;x+=2){
-  const y=height(x),rot=-Math.atan(slope(x));
+  const y=height(x),rot=Math.atan(slope(x));
   const beam=add(new THREE.BoxGeometry(2.15,.16,.13),mat.rail);beam.position.set(x,y+.88,side*5.22);beam.rotation.z=rot;beam.castShadow=false;
  }
 }
