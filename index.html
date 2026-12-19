@@ -28,7 +28,7 @@ ribbon(12.5,-.17,mat.shoulder);ribbon(10.5,-.07,mat.edge);ribbon(9.5,.025,mat.ro
 // concrete drainage channels, reflector posts and steel crash barriers. Every marking follows the road slope.
 const orangeLine=M(0xf1a52c,.65),gutterMat=M(0x4b5359,.9),whiteReflect=M(0xf5f0d8,.45);
 for(let x=1;x<650;x+=2.0){
- const y=height(x),rot=-Math.atan(slope(x));
+ const y=height(x),rot=Math.atan(slope(x));
  const center=add(new THREE.BoxGeometry(2.08,.035,.16),orangeLine);center.position.set(x,y+.09,0);center.rotation.z=rot;center.castShadow=false;
  for(const side of [-1,1]){
   const edgeLine=add(new THREE.BoxGeometry(2.08,.035,.13),mat.line);edgeLine.position.set(x,y+.085,side*4.42);edgeLine.rotation.z=rot;edgeLine.castShadow=false;
